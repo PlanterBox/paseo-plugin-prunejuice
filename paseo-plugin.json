@@ -1,0 +1,6 @@
+{
+  "id": "prunejuice",
+  "name": "PruneJuice",
+  "description": "Appends the registered team, project and wiki context (from `prj hook session-start`) to every new agent session.",
+  "requirements": { "paseo": ">=0.14.0" }
+}

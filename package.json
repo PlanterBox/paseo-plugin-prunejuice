@@ -1,0 +1,7 @@
+{
+  "name": "prunejuice-paseo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["paseo-plugin.json", "index.server.ts"]
+}
