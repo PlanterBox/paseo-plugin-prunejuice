@@ -1,0 +1,3 @@
+[tasks.test]
+description = "Run the plugin tests (needs node and uv)"
+run = "uvx pytest tests"
