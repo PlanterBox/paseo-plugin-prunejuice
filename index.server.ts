@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { PluginServerContext } from "@getpaseo/plugin/server";
@@ -30,15 +30,41 @@ export default function contribute(server: PluginServerContext): () => void {
 
   // Map a new checkout in paper (ADR-024): `prj paper map` runs `paper use <key> --any-branch` there, never
   // creating a workstream or replacing a mapping. Fail-open: errors and timeouts are swallowed. Both hooks may
-  // fire for the same directory; map is idempotent. `worktree.create.after` blocks creation, so it is short.
+  // fire for the same directory; map is idempotent. `worktree.create.after` blocks creation, so each run has
+  // its own 5 s deadline that resolves the hook no matter what the child does: the child is its own process
+  // group (detached) and the whole group is SIGKILLed on the deadline and on cleanup.
+  const children = new Set<ChildProcess>();
+  const killGroup = (child: ChildProcess) => {
+    try {
+      process.kill(-child.pid!, "SIGKILL");
+    } catch {
+      try {
+        child.kill("SIGKILL");
+      } catch {}
+    }
+  };
   const mapCheckout = (path: string | undefined) =>
     new Promise<void>((done) => {
       if (!path || signal.aborted) return done();
+      let child: ChildProcess;
       try {
-        execFile(prj, ["paper", "map", "--cwd", path], { timeout: 5000, signal }, () => done());
+        child = spawn(prj, ["paper", "map", "--cwd", path], { detached: true, stdio: "ignore" });
       } catch {
-        done();
+        return done();
       }
+      children.add(child);
+      child.unref();
+      const finish = () => {
+        clearTimeout(timer);
+        children.delete(child);
+        done();
+      };
+      const timer = setTimeout(() => {
+        killGroup(child);
+        finish();
+      }, 5000);
+      child.on("error", finish);
+      child.on("close", finish);
     });
   const unsubscribers = [
     server.addHook("workspace.create.after", async ({ workspace }) => {
@@ -52,6 +78,8 @@ export default function contribute(server: PluginServerContext): () => void {
 
   return () => {
     controller.abort();
+    for (const child of children) killGroup(child);
+    children.clear();
     for (const off of unsubscribers) off();
   };
 }
