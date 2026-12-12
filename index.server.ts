@@ -56,6 +56,7 @@ export default function contribute(server: PluginServerContext): () => void {
       child.unref();
       const finish = () => {
         clearTimeout(timer);
+        killGroup(child); // never untrack a group still alive: prj may exit while paper (its child) runs on
         children.delete(child);
         done();
       };
