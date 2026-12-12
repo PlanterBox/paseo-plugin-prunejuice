@@ -1,6 +1,6 @@
 {
   "id": "prunejuice",
   "name": "PruneJuice",
-  "description": "Appends the registered team, project and wiki context (from `prj hook session-start`) to every new agent session.",
+  "description": "Appends the registered team, project and wiki context (from `prj hook session-start`) to every new agent session, and maps each new workspace or worktree of a registered project or team home in paper (`prj paper map`: `paper use <key> --any-branch`, never creating or replacing).",
   "requirements": { "paseo": ">=0.14.0" }
 }
