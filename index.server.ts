@@ -28,8 +28,8 @@ export default function contribute(server: PluginServerContext): () => void {
     return { ...request, appendSystemPrompt: [...(request.appendSystemPrompt ?? []), text] };
   });
 
-  // Map a new checkout in paper (ADR-024): `prj paper map` runs `paper use <key> --any-branch` there, never
-  // creating a workstream or replacing a mapping. Fail-open: errors and timeouts are swallowed. Both hooks may
+  // Map a new checkout in paper (ADR-024): `prj paper map` runs `paper journal map <key> <folder>` there, never
+  // creating a journal or replacing a mapping. Fail-open: errors and timeouts are swallowed. Both hooks may
   // fire for the same directory; map is idempotent. `worktree.create.after` blocks creation, so each run has
   // its own 5 s deadline that resolves the hook no matter what the child does: the child is its own process
   // group (detached) and the whole group is SIGKILLed on the deadline and on cleanup.

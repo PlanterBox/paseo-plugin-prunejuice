@@ -6,7 +6,7 @@ Paseo host plugin for [prunejuice](https://github.com/PlanterBox/prunejuice) (`p
 
 **Session context.** On `agent.session_open` it runs `prj hook session-start --cwd <cwd>` (the plugin sends SIGTERM after 2 s; this is not a hard deadline, as a child that ignores SIGTERM can hold the hook longer) and appends the output (registered team, project and wiki context) to the new agent's system prompt. If the call fails or times out, the request stays unchanged. History sessions are left alone. `prj` is `PRJ_BIN`, else `~/.local/bin/prj`.
 
-**Paper mapping (ADR-024).** On `workspace.create.after` and `worktree.create.after` it runs `prj paper map --cwd <dir>`, which maps the new workspace or worktree of a registered project or team home in `paper` (`paper use <key> --any-branch`). It never creates a workstream and never replaces an existing mapping; an unregistered path maps nothing. Details:
+**Paper mapping (ADR-024).** On `workspace.create.after` and `worktree.create.after` it runs `prj paper map --cwd <dir>`, which maps the new workspace or worktree of a registered project or team home in `paper` (`paper journal map <key> <folder>`). It never creates a journal and never replaces an existing mapping; an unregistered path maps nothing. Details:
 
 - The child runs detached in its own process group with a 5 s deadline. The hook resolves at the deadline whatever the child does, and the group is SIGKILLed then, on plugin cleanup and when prj exits.
 - Both hooks may fire for one directory; `prj paper map` is idempotent.
